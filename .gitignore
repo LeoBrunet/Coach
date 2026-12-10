@@ -11,3 +11,4 @@ dist/
 xcuserdata/
 *.xcuserstate
 .DS_Store
+*.ipa
