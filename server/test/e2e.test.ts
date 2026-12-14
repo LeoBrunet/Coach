@@ -54,7 +54,7 @@ describe("app ↔ server ↔ Claude", () => {
           {
             id: "W1", sport: "course", start: new Date().toISOString(), end: new Date().toISOString(), localDate: today,
             durationS: 3250, distanceM: 10400, energyKcal: 712, avgHr: 151, maxHr: 178,
-            details: { laps: [{ index: 1, durationS: 196, distanceM: 800 }], zonesMin: [8, 15, 6, 20, 5] },
+            details: { laps: [{ index: 1, durationS: 196, distanceM: 800 }, { index: 2, durationS: 120 }], zonesMin: [8, 15, 6, 20, 5] },
           },
         ],
         dailyMetrics: [{ date: today, sleepMin: 462, hrvMs: 68, restingHr: 48, vo2max: 48.6 }],

@@ -88,7 +88,7 @@ export const WorkoutUpload = z.object({
   elevationM: z.number().nullable().optional(),
   details: z
     .object({
-      laps: z.array(z.object({ index: z.number(), durationS: z.number(), distanceM: z.number().nullable() })).optional(),
+      laps: z.array(z.object({ index: z.number(), durationS: z.number(), distanceM: z.number().nullish() })).optional(),
       zonesMin: z.array(z.number()).length(5).optional(),
       route: z.array(z.tuple([z.number(), z.number(), z.number().nullable()])).optional(),
     })
