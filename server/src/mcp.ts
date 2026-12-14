@@ -17,6 +17,7 @@ Comment travailler :
 - Mets à jour le profil (objectif, disponibilités, blessures, FC max) avec update_profile quand tu apprends quelque chose de durable.
 - Les dates sont au format YYYY-MM-DD. Les allures sont en secondes par km (245 = 4:05/km), en natation en secondes par 100 m.
 - Durées : durationMin pour les étapes en minutes, durationSec pour les étapes courtes (ex. lignes droites de 20 s → durationSec: 20, jamais durationMin: 0.33).
+- Certaines séances, le mot du jour et des analyses sont écrits sur l'iPhone par Apple Intelligence (author "apple", ou editedVia "apple" pour une séance déplacée ou modifiée dans l'app). Tiens-en compte : ce sont des choix de l'athlète. Tu peux les réécrire ; ta version remplace alors celle d'Apple Intelligence.
 - Sur la montre, chaque étape s'affiche avec son nom et son allure cible (sans alerte sonore) : donne des noms courts et clairs.`;
 
 const text = (value: unknown) => ({

@@ -73,6 +73,47 @@ struct APIClient {
         let _: Result = try await send("PUT", "/api/workouts/\(id)/rpe", body: Body(rpe: rpe))
     }
 
+    // MARK: Written on the iPhone by Apple Intelligence
+
+    /// Returns false when Claude already wrote that day's note (Claude's version is kept).
+    func putNote(date: String, text: String) async throws -> Bool {
+        struct Body: Encodable { let text: String }
+        struct Result: Decodable { let ok: Bool }
+        do {
+            let _: Result = try await send("PUT", "/api/notes/\(date)", body: Body(text: text))
+            return true
+        } catch APIError.http(409, _) {
+            return false
+        }
+    }
+
+    /// Returns false when Claude already analysed the workout.
+    func putAnalysis(workoutId: String, text: String, keyPoints: [KeyPoint]) async throws -> Bool {
+        struct Body: Encodable { let text: String; let keyPoints: [KeyPoint] }
+        struct Result: Decodable { let ok: Bool }
+        let id = workoutId.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? workoutId
+        do {
+            let _: Result = try await send("PUT", "/api/workouts/\(id)/analysis", body: Body(text: text, keyPoints: keyPoints))
+            return true
+        } catch APIError.http(409, _) {
+            return false
+        }
+    }
+
+    @discardableResult
+    /// `restore`: putting back earlier versions (undo), which clears the "modified via Apple Intelligence" mark.
+    func upsertSessions(_ sessions: [SessionUpload], restore: Bool = false) async throws -> [Session] {
+        struct Body: Encodable { let sessions: [SessionUpload]; let restore: Bool }
+        struct Result: Decodable { let sessions: [Session] }
+        let result: Result = try await send("POST", "/api/sessions", body: Body(sessions: sessions, restore: restore))
+        return result.sessions
+    }
+
+    func deleteSession(id: String) async throws {
+        struct Result: Decodable { let deleted: Int }
+        let _: Result = try await send("DELETE", "/api/sessions/\(id)")
+    }
+
     private func send<Response: Decodable>(_ method: String, _ path: String, authenticated: Bool = true) async throws -> Response {
         try await send(method, path, body: Optional<String>.none, authenticated: authenticated)
     }

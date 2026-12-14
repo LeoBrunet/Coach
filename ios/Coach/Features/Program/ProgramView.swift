@@ -5,6 +5,13 @@ struct ProgramView: View {
     @Environment(AppModel.self) private var model
     @State private var weekOffset = 0
     @State private var mode = Mode.week
+    @State private var chat: ChatRequest?
+
+    /// Opens the Apple Intelligence chat, with what was typed in the field.
+    struct ChatRequest: Identifiable {
+        let id = UUID()
+        var message: String?
+    }
 
     enum Mode: Hashable { case week, all }
 
@@ -49,12 +56,21 @@ struct ProgramView: View {
                     }
                     }
                     VStack(alignment: .leading, spacing: DS.Spacing.s) {
+                        if let change = model.lastChange, change.kind == .chat,
+                           let applied = change.appliedAt, applied > Day.add(-1, to: Date()) {
+                            AppliedChangeBanner(change: change) { Task { await model.undo(change) } }
+                        }
                         if let updated = model.programUpdatedAt {
                             Label("Programme créé par Claude · mis à jour \(updated.formatted(.relative(presentation: .named)))", systemImage: "sparkles")
                                 .font(.dsCaption)
                                 .foregroundStyle(.dsTextSecondary)
                         }
-                        CoachButton(title: String(localized: "Modifier avec le coach"), kind: .secondary) { ClaudeLink.open(ClaudeLink.editProgram) }
+                        if OnDeviceCoach.isAvailable && !model.sessions.isEmpty {
+                            PlanChatField { chat = ChatRequest(message: $0) }
+                            CoachButton(title: String(localized: "Revoir le plan avec Claude"), kind: .ghost, showsHint: true) { ClaudeLink.open(ClaudeLink.editProgram) }
+                        } else {
+                            CoachButton(title: String(localized: "Modifier avec le coach"), kind: .secondary) { ClaudeLink.open(ClaudeLink.editProgram) }
+                        }
                     }
                 }
                 .padding(.horizontal, DS.Spacing.m)
@@ -72,6 +88,7 @@ struct ProgramView: View {
             }
             .navigationTitle("Programme")
             .navigationDestination(for: Route.self) { RouteDestination(route: $0) }
+            .sheet(item: $chat) { PlanChatView(firstMessage: $0.message) }
         }
     }
 
@@ -192,6 +209,14 @@ struct ProgramView: View {
         .overlay {
             if isToday {
                 RoundedRectangle(cornerRadius: DS.Radius.s, style: .continuous).stroke(Color.dsTextPrimary, lineWidth: 2)
+            }
+        }
+        .overlay {
+            // Changed in the app with Apple Intelligence (until Claude rewrites it).
+            if session.isEditedOnDevice && !session.isDone {
+                RoundedRectangle(cornerRadius: DS.Radius.s + 3, style: .continuous)
+                    .stroke(Color.dsAccent, style: StrokeStyle(lineWidth: 2, dash: [4, 3]))
+                    .padding(-3)
             }
         }
         .opacity(session.isDone ? 0.75 : 1)

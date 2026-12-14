@@ -41,6 +41,26 @@
         }
       }
     },
+    "%@ par Claude": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ by Claude"
+          }
+        }
+      }
+    },
+    "%@ via Apple Intelligence": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ via Apple Intelligence"
+          }
+        }
+      }
+    },
     "%@ · %@": {
       "localizations": {
         "en": {
@@ -57,6 +77,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ · %@ · Apple Watch"
+          }
+        }
+      }
+    },
+    "%@ · annulé": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · cancelled"
+          }
+        }
+      }
+    },
+    "%@ · appliqué": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · applied"
           }
         }
       }
@@ -181,12 +221,32 @@
         }
       }
     },
+    "7 j / 28 j": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 d / 28 d"
+          }
+        }
+      }
+    },
     "Accès refusé (Réglages › Confidentialité)": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Access denied (Settings › Privacy)"
+          }
+        }
+      }
+    },
+    "Active Apple Intelligence dans les Réglages de l'iPhone": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on Apple Intelligence in the iPhone's Settings"
           }
         }
       }
@@ -207,6 +267,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Add the connector in Claude"
+          }
+        }
+      }
+    },
+    "Ajouter un jour de repos cette semaine": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a rest day this week"
           }
         }
       }
@@ -247,6 +317,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Avg pace"
+          }
+        }
+      }
+    },
+    "Alléger la séance du jour ?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lighten today's session?"
+          }
+        }
+      }
+    },
+    "Analyse après chaque séance": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Analysis after each workout"
           }
         }
       }
@@ -301,6 +391,86 @@
         }
       }
     },
+    "Apple Intelligence": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence"
+          }
+        }
+      }
+    },
+    "Apple Intelligence analyse la séance…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence is analyzing the session…"
+          }
+        }
+      }
+    },
+    "Apple Intelligence est indisponible": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence is unavailable"
+          }
+        }
+      }
+    },
+    "Apple Intelligence indisponible": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence unavailable"
+          }
+        }
+      }
+    },
+    "Apple Intelligence prépare le point du jour…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence is preparing today's check-in…"
+          }
+        }
+      }
+    },
+    "Apple Intelligence rédige…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence is writing…"
+          }
+        }
+      }
+    },
+    "Apple Intelligence se prépare (téléchargement en cours)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence is getting ready (downloading)"
+          }
+        }
+      }
+    },
+    "Apple Intelligence écrit ces textes sur ton iPhone : rien n'est envoyé à Claude. Les changements de séance ne s'appliquent qu'avec ton accord.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence writes these texts on your iPhone: nothing is sent to Claude. Session changes only apply with your approval."
+          }
+        }
+      }
+    },
     "Apple Santé": {
       "localizations": {
         "en": {
@@ -337,6 +507,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Apply"
+          }
+        }
+      }
+    },
+    "Approfondir avec Claude": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dig deeper with Claude"
           }
         }
       }
@@ -511,6 +691,26 @@
         }
       }
     },
+    "Ces textes restent écrits par Claude, comme aujourd'hui.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These texts stay written by Claude, as they are today."
+          }
+        }
+      }
+    },
+    "Cet iPhone n'est pas compatible avec Apple Intelligence": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This iPhone doesn't support Apple Intelligence"
+          }
+        }
+      }
+    },
     "Cette semaine": {
       "localizations": {
         "en": {
@@ -601,12 +801,32 @@
         }
       }
     },
+    "Claude le verra la prochaine fois que tu lui parles.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude will see it the next time you talk to it."
+          }
+        }
+      }
+    },
     "Coach n'a pas encore le droit d'envoyer des séances sur ta montre. Sur ton iPhone, ouvre l'app Watch › Exercice et autorise Coach, puis réessaie.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Coach isn't allowed to send sessions to your watch yet. On your iPhone, open the Watch app › Workout and allow Coach, then try again."
+          }
+        }
+      }
+    },
+    "Coach, Apple Intelligence m'a écrit ce mot du jour : « %@ ». Regarde get_readiness et ma séance du jour, dis-moi ce que tu en penses et réécris le mot du jour avec set_daily_note si besoin.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coach, Apple Intelligence wrote me this note for today: \"%@\". Check get_readiness and today's session, tell me what you think and rewrite the note with set_daily_note if needed."
           }
         }
       }
@@ -821,6 +1041,16 @@
         }
       }
     },
+    "Demande un changement…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask for a change…"
+          }
+        }
+      }
+    },
     "Demander le détail": {
       "localizations": {
         "en": {
@@ -857,6 +1087,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ask the coach for a plan"
+          }
+        }
+      }
+    },
+    "Demander à Claude": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask Claude"
           }
         }
       }
@@ -991,6 +1231,26 @@
         }
       }
     },
+    "Déplace ou modifie des séances d'ici la fin de la semaine prochaine. Tu valides chaque changement avant qu'il s'applique.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move or change sessions until the end of next week. You approve each change before it applies."
+          }
+        }
+      }
+    },
+    "Déplacer « %@ »": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move \"%@\""
+          }
+        }
+      }
+    },
     "Développement": {
       "localizations": {
         "en": {
@@ -1087,6 +1347,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Couldn't send"
+          }
+        }
+      }
+    },
+    "Envoyer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send"
           }
         }
       }
@@ -1271,6 +1541,16 @@
         }
       }
     },
+    "Garder la séance": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep the session"
+          }
+        }
+      }
+    },
     "Générer des données de démo (Apple Santé)": {
       "localizations": {
         "en": {
@@ -1327,6 +1607,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "It will ask you a few questions to build your plan."
+          }
+        }
+      }
+    },
+    "Je n'ai pas réussi à traiter ta demande. Reformule-la, ou demande à Claude.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I couldn't handle that request. Try rephrasing it, or ask Claude."
           }
         }
       }
@@ -1451,6 +1741,26 @@
         }
       }
     },
+    "Modifier le programme": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit the plan"
+          }
+        }
+      }
+    },
+    "Modifié via Apple Intelligence%@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changed via Apple Intelligence%@"
+          }
+        }
+      }
+    },
     "Modéré": {
       "localizations": {
         "en": {
@@ -1491,6 +1801,16 @@
         }
       }
     },
+    "Mot du jour chaque matin": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daily note every morning"
+          }
+        }
+      }
+    },
     "Natation": {
       "localizations": {
         "en": {
@@ -1527,6 +1847,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "New"
+          }
+        }
+      }
+    },
+    "Nécessite iOS 26 ou plus récent": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Requires iOS 26 or later"
           }
         }
       }
@@ -1771,6 +2101,26 @@
         }
       }
     },
+    "Proposer d'alléger quand la forme est basse": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suggest a lighter session when form is low"
+          }
+        }
+      }
+    },
+    "Proposé": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suggested"
+          }
+        }
+      }
+    },
     "Prénom": {
       "localizations": {
         "en": {
@@ -1787,6 +2137,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Period"
+          }
+        }
+      }
+    },
+    "Qu'est-ce qu'on change ?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What should we change?"
+          }
+        }
+      }
+    },
+    "Raccourcir la sortie longue": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shorten the long run"
           }
         }
       }
@@ -1811,6 +2181,16 @@
         }
       }
     },
+    "Remplacer la natation par du vélo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replace the swim with a ride"
+          }
+        }
+      }
+    },
     "Renfo": {
       "localizations": {
         "en": {
@@ -1831,6 +2211,16 @@
         }
       }
     },
+    "Repos %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rest %@"
+          }
+        }
+      }
+    },
     "Revenir à aujourd'hui": {
       "localizations": {
         "en": {
@@ -1847,6 +2237,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Show the connection screen again"
+          }
+        }
+      }
+    },
+    "Revoir le plan avec Claude": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review the plan with Claude"
           }
         }
       }
@@ -1877,6 +2277,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Recovery"
+          }
+        }
+      }
+    },
+    "Rédigé": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Written"
           }
         }
       }
@@ -1947,6 +2357,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rep"
+          }
+        }
+      }
+    },
+    "Répétitions": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reps"
           }
         }
       }
@@ -2041,6 +2461,16 @@
         }
       }
     },
+    "Sommeil": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sleep"
+          }
+        }
+      }
+    },
     "Soutenu": {
       "localizations": {
         "en": {
@@ -2067,6 +2497,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sports"
+          }
+        }
+      }
+    },
+    "Sur l'appareil · fonctionne hors ligne": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On device · works offline"
           }
         }
       }
@@ -2107,6 +2547,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Session"
+          }
+        }
+      }
+    },
+    "Séance allégée via Apple Intelligence": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Session lightened via Apple Intelligence"
           }
         }
       }
@@ -2217,6 +2667,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Done"
+          }
+        }
+      }
+    },
+    "Tes chiffres du matin sont bas (%@) : mieux vaut alléger la séance que la sauter.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your morning numbers are low (%@): better to lighten the session than skip it."
           }
         }
       }
@@ -2391,12 +2851,32 @@
         }
       }
     },
+    "VFC": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HRV"
+          }
+        }
+      }
+    },
     "VFC %@%lld %% vs ta moyenne": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "HRV %@%lld%% vs your average"
+          }
+        }
+      }
+    },
+    "VFC basse": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "low HRV"
           }
         }
       }
@@ -2427,6 +2907,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "VO2 max · ml/kg/min"
+          }
+        }
+      }
+    },
+    "Version allégée · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lighter version · %@"
           }
         }
       }
@@ -2561,6 +3051,16 @@
         }
       }
     },
+    "charge élevée": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "high load"
+          }
+        }
+      }
+    },
     "correct": {
       "localizations": {
         "en": {
@@ -2641,6 +3141,16 @@
         }
       }
     },
+    "nuit courte": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "short night"
+          }
+        }
+      }
+    },
     "planifie la semaine du %@.": {
       "localizations": {
         "en": {
@@ -2711,12 +3221,52 @@
         }
       }
     },
+    "À ajouter dans Claude : Paramètres › Connecteurs › Ajouter un connecteur personnalisé. Garde cette adresse secrète : elle donne accès à tes données. Claude construit et ajuste ton programme ; il peut réécrire ce qu'Apple Intelligence a rédigé, et sa version la remplace.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add it in Claude: Settings › Connectors › Add custom connector. Keep this address secret: it gives access to your data. Claude builds and adjusts your plan; it can rewrite what Apple Intelligence wrote, and its version replaces it."
+          }
+        }
+      }
+    },
     "À travailler": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Needs work"
+          }
+        }
+      }
+    },
+    "Échanger %@ et %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swap %@ and %@"
+          }
+        }
+      }
+    },
+    "Échanger deux jours, raccourcir une séance…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swap two days, shorten a session…"
+          }
+        }
+      }
+    },
+    "Échanger jeudi et samedi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swap Thursday and Saturday"
           }
         }
       }

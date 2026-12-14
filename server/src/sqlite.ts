@@ -1,6 +1,6 @@
 // SQLite adapter for local development and tests (Node only).
 import Database from "better-sqlite3";
-import { SCHEMA, type Db, type Param, type Statement } from "./db.js";
+import { MIGRATIONS, SCHEMA, type Db, type Param, type Statement } from "./db.js";
 
 export class SqliteDb implements Db {
   private readonly db: Database.Database;
@@ -10,6 +10,13 @@ export class SqliteDb implements Db {
     this.db.pragma("journal_mode = WAL");
     this.db.pragma("foreign_keys = ON");
     for (const statement of SCHEMA) this.db.exec(statement);
+    for (const statement of MIGRATIONS) {
+      try {
+        this.db.exec(statement);
+      } catch (error) {
+        if (!String(error).includes("duplicate column")) throw error;
+      }
+    }
   }
 
   async all<T>(sql: string, ...params: Param[]) {

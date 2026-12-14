@@ -13,10 +13,18 @@ struct TodayView: View {
                 VStack(alignment: .leading, spacing: DS.Spacing.l) {
                     ErrorBanner()
                     WeekStrip(selected: $selectedDay)
+                    if isToday {
+                        coachSection
+                        if let lighter = model.lighter { LighterSessionCard(suggestion: lighter) }
+                    }
                     sessionSection
                     if isToday {
+                        if let change = model.lastChange, change.kind == .lighter, change.after.contains(where: { $0.date == Day.today }) {
+                            AppliedChangeBanner(change: change, detail: String(localized: "Claude le verra la prochaine fois que tu lui parles.")) {
+                                Task { await model.undo(change) }
+                            }
+                        }
                         recoverySection
-                        coachSection
                     }
                 }
                 .padding(.horizontal, DS.Spacing.m)
@@ -119,15 +127,21 @@ struct TodayView: View {
                     .font(.dsHeadline)
                     .foregroundStyle(.dsAccent)
                 Spacer()
-                if let note = model.note {
-                    Text(Fmt.time(isoString: note.createdAt)).font(.dsCaption).foregroundStyle(.dsTextSecondary)
-                }
             }
             if let note = model.note {
                 Text(note.text).font(.dsBody)
-                CoachButton(title: String(localized: "Une question avant de partir ?"), kind: .secondary, showsHint: true) {
-                    ClaudeLink.open(ClaudeLink.beforeSession(model.sessions(on: Date()).first))
+                AuthorLine(author: note.writtenBy, createdAt: note.createdAt)
+                if note.writtenBy == .apple {
+                    CoachButton(title: String(localized: "Approfondir avec Claude"), kind: .secondary, showsHint: true) {
+                        ClaudeLink.open(ClaudeLink.deepenNote(note.text))
+                    }
+                } else {
+                    CoachButton(title: String(localized: "Une question avant de partir ?"), kind: .secondary, showsHint: true) {
+                        ClaudeLink.open(ClaudeLink.beforeSession(model.sessions(on: Date()).first))
+                    }
                 }
+            } else if model.isWritingNote {
+                WritingPlaceholder(message: String(localized: "Apple Intelligence prépare le point du jour…"))
             } else {
                 Text("Ton coach n'a pas encore écrit aujourd'hui.").font(.dsBody).foregroundStyle(.dsTextSecondary)
                 CoachButton(title: String(localized: "Demander le point du jour"), kind: .secondary, showsHint: true) {

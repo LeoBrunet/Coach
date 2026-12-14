@@ -5,10 +5,15 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var serverText = ""
     @State private var confirmReset = false
+    @AppStorage(OnDeviceCoach.Feature.dailyNote.rawValue) private var aiNote = true
+    @AppStorage(OnDeviceCoach.Feature.analysis.rawValue) private var aiAnalysis = true
+    @AppStorage(OnDeviceCoach.Feature.lighter.rawValue) private var aiLighter = true
 
     var body: some View {
         NavigationStack {
             Form {
+                appleIntelligenceSection
+
                 Section {
                     if let url = model.connectorURL {
                         Text(url).font(.system(.footnote, design: .monospaced)).textSelection(.enabled)
@@ -19,7 +24,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Connecteur Claude")
                 } footer: {
-                    Text("À ajouter dans Claude : Paramètres › Connecteurs › Ajouter un connecteur personnalisé. Garde cette adresse secrète : elle donne accès à tes données.")
+                    Text("À ajouter dans Claude : Paramètres › Connecteurs › Ajouter un connecteur personnalisé. Garde cette adresse secrète : elle donne accès à tes données. Claude construit et ajuste ton programme ; il peut réécrire ce qu'Apple Intelligence a rédigé, et sa version la remplace.")
                 }
 
                 Section {
@@ -81,6 +86,7 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle("Réglages")
+            .onChange(of: [aiNote, aiAnalysis, aiLighter]) { Task { await model.runOnDeviceCoach() } }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("OK") { dismiss() } } }
             .onAppear { serverText = model.serverURL.absoluteString }
@@ -94,5 +100,33 @@ struct SettingsView: View {
                 Text("Un nouveau compte et un nouveau connecteur seront créés. Il faudra reconnecter Claude.")
             }
         }
+    }
+
+    // MARK: Apple Intelligence
+
+    private var appleIntelligenceSection: some View {
+        let unavailable = OnDeviceCoach.unavailableReason
+        let available = unavailable == nil
+        return Section {
+            HStack(spacing: DS.Spacing.s) {
+                AuthorMark(author: .apple, size: 22)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(available ? String(localized: "Apple Intelligence") : String(localized: "Apple Intelligence indisponible"))
+                        .font(.dsCallout.weight(.semibold))
+                    Text(unavailable ?? String(localized: "Sur l'appareil · fonctionne hors ligne"))
+                        .font(.dsCaption).foregroundStyle(.dsTextSecondary)
+                }
+            }
+            Toggle("Mot du jour chaque matin", isOn: available ? $aiNote : .constant(false)).disabled(!available)
+            Toggle("Analyse après chaque séance", isOn: available ? $aiAnalysis : .constant(false)).disabled(!available)
+            Toggle("Proposer d'alléger quand la forme est basse", isOn: available ? $aiLighter : .constant(false)).disabled(!available)
+        } header: {
+            Text("Apple Intelligence")
+        } footer: {
+            Text(available
+                 ? String(localized: "Apple Intelligence écrit ces textes sur ton iPhone : rien n'est envoyé à Claude. Les changements de séance ne s'appliquent qu'avec ton accord.")
+                 : String(localized: "Ces textes restent écrits par Claude, comme aujourd'hui."))
+        }
+        .studioComponent("Section · Apple Intelligence")
     }
 }

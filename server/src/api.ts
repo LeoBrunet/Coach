@@ -1,6 +1,6 @@
 import { Hono, type Context } from "hono";
 import * as z from "zod";
-import { DailyMetrics, Profile, WorkoutUpload } from "./schemas.js";
+import { DailyMetrics, KeyPoint, Profile, SessionInput, WorkoutUpload } from "./schemas.js";
 import { addDays, isoDate, type Store, type User } from "./store.js";
 
 type Env = { Variables: { user: User; store: Store; publicUrl: string } };
@@ -107,6 +107,41 @@ export function apiRouter() {
     if (body instanceof Response) return body;
     if (!(await c.var.store.setRpe(c.var.user.id, c.req.param("id"), body.rpe))) return c.json({ error: "workout_not_synced" }, 404);
     return c.json({ ok: true });
+  });
+
+  // MARK: Written on the iPhone by Apple Intelligence (never replaces what Claude wrote)
+
+  api.put("/notes/:date", async (c) => {
+    const date = c.req.param("date");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return c.json({ error: "invalid_date" }, 400);
+    const body = await parse(c, z.object({ text: z.string().min(1).max(600) }));
+    if (body instanceof Response) return body;
+    if (!(await c.var.store.setNote(c.var.user.id, date, body.text, "apple"))) return c.json({ error: "written_by_claude" }, 409);
+    return c.json({ ok: true });
+  });
+
+  api.put("/workouts/:id/analysis", async (c) => {
+    const body = await parse(c, z.object({ text: z.string().min(1).max(1500), keyPoints: z.array(KeyPoint).max(5).default([]) }));
+    if (body instanceof Response) return body;
+    const { user, store } = c.var;
+    const id = c.req.param("id");
+    if (!(await store.workout(user.id, id))) return c.json({ error: "workout_not_synced" }, 404);
+    if (!(await store.setAnalysis(user.id, id, body.text, body.keyPoints, "apple"))) return c.json({ error: "written_by_claude" }, 409);
+    return c.json({ ok: true });
+  });
+
+  /**
+   * Plan edits from the app (Apple Intelligence chat, lighter session).
+   * `restore: true` puts back earlier versions (undo): the Apple Intelligence mark is cleared.
+   */
+  api.post("/sessions", async (c) => {
+    const body = await parse(c, z.object({ sessions: z.array(SessionInput).min(1).max(14), restore: z.boolean().default(false) }));
+    if (body instanceof Response) return body;
+    return c.json({ sessions: await c.var.store.upsertSessions(c.var.user.id, body.sessions, body.restore ? null : "apple") });
+  });
+
+  api.delete("/sessions/:id", async (c) => {
+    return c.json({ deleted: await c.var.store.deleteSessions(c.var.user.id, [c.req.param("id")]) });
   });
 
   return api;

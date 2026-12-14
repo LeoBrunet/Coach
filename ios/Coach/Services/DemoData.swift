@@ -18,12 +18,15 @@ enum DemoData {
     }
 
     static func seed(into store: HKHealthStore, maxHr: Int) async throws {
-        // Already seeded?
-        let existing = HKSampleQueryDescriptor(
-            predicates: [.workout(HKQuery.predicateForObjects(withMetadataKey: marker))],
-            sortDescriptors: [], limit: 1
-        )
-        if try await !existing.result(for: store).isEmpty { return }
+        // Start over: in debug builds everything this app wrote to Health is demo data. This also moves the dates to today.
+        let mine = HKQuery.predicateForObjects(from: HKSource.default())
+        let types: [HKSampleType] = [
+            HKObjectType.workoutType(), HKSeriesType.workoutRoute(), HKCategoryType(.sleepAnalysis),
+            HKQuantityType(.heartRate), HKQuantityType(.heartRateVariabilitySDNN), HKQuantityType(.restingHeartRate),
+            HKQuantityType(.vo2Max), HKQuantityType(.activeEnergyBurned), HKQuantityType(.distanceWalkingRunning),
+            HKQuantityType(.distanceCycling), HKQuantityType(.distanceSwimming),
+        ]
+        for type in types { _ = try? await store.deleteObjects(of: type, predicate: mine) }
 
         var random = Generator(state: 42)
         let calendar = Day.calendar
@@ -194,7 +197,9 @@ enum DemoData {
             let progress = Double(index) / 84
             // Sleep: bedtime ~23:00 the evening before, split in stages.
             let bed = Day.add(-1, to: day).addingTimeInterval(23 * 3600 + random.around(0, 1800))
-            let total = random.around(440, 45) * 60
+            let isToday = Calendar.current.isDate(day, inSameDayAs: today)
+            // The last night is a rough one (short sleep, low HRV), so the app suggests a lighter session.
+            let total = isToday ? 310 * 60 : random.around(440, 45) * 60
             let stages: [(HKCategoryValueSleepAnalysis, Double)] = [(.asleepCore, 0.55), (.asleepDeep, 0.2), (.asleepREM, 0.25)]
             var t = bed
             for stage in stages {
@@ -203,7 +208,7 @@ enum DemoData {
                 t = t.addingTimeInterval(duration)
             }
             let morning = day.addingTimeInterval(7 * 3600)
-            samples.append(HKQuantitySample(type: HKQuantityType(.heartRateVariabilitySDNN), quantity: HKQuantity(unit: .secondUnit(with: .milli), doubleValue: random.around(58 + 10 * progress, 6)), start: morning, end: morning))
+            samples.append(HKQuantitySample(type: HKQuantityType(.heartRateVariabilitySDNN), quantity: HKQuantity(unit: .secondUnit(with: .milli), doubleValue: isToday ? 47 : random.around(58 + 10 * progress, 6)), start: morning, end: morning))
             samples.append(HKQuantitySample(type: HKQuantityType(.restingHeartRate), quantity: HKQuantity(unit: HKUnit.count().unitDivided(by: .minute()), doubleValue: random.around(52 - 4 * progress, 1.5)), start: morning, end: morning))
             if index % 4 == 0 {
                 samples.append(HKQuantitySample(type: HKQuantityType(.vo2Max), quantity: HKQuantity(unit: HKUnit(from: "ml/kg*min"), doubleValue: 46 + 2.6 * progress + random.around(0, 0.15)), start: morning, end: morning))

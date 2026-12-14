@@ -102,8 +102,17 @@ struct Session: Codable, Identifiable, Hashable {
     var status: String
     var workoutId: String?
     var updatedAt: String
+    /// "apple" when the last change was made in the app with Apple Intelligence.
+    var editedVia: String?
 
     var isDone: Bool { status == "done" }
+    var isEditedOnDevice: Bool { editedVia == "apple" }
+
+    /// The body the server accepts for this session (server/src/schemas.ts SessionInput).
+    var upload: SessionUpload {
+        SessionUpload(id: id, date: date, sport: sport, title: title, subtitle: subtitle, durationMin: durationMin,
+                      load: load, why: why, target: target, cues: cues, steps: steps)
+    }
 
     /// The coach writes the load in French ("Faible", "Modérée", "Élevée"): show it in the app's language.
     var loadLabel: String? {
@@ -115,6 +124,27 @@ struct Session: Codable, Identifiable, Hashable {
         }
     }
     var day: Date? { Day.date(date) }
+}
+
+struct SessionUpload: Encodable {
+    var id: String?
+    var date: String
+    var sport: Sport
+    var title: String
+    var subtitle: String?
+    var durationMin: Int
+    var load: String?
+    var why: String?
+    var target: Target?
+    var cues: [Cue]?
+    var steps: [Step]?
+}
+
+/// Who wrote a note or an analysis.
+enum CoachAuthor: String, Codable, Hashable {
+    case claude
+    /// Apple Intelligence, on the iPhone.
+    case apple
 }
 
 struct Goal: Codable, Hashable {
@@ -147,6 +177,9 @@ struct CoachNote: Codable, Hashable {
     var date: String
     var text: String
     var createdAt: String
+    var author: CoachAuthor?
+
+    var writtenBy: CoachAuthor { author ?? .claude }
 }
 
 struct KeyPoint: Codable, Hashable {
@@ -159,6 +192,9 @@ struct Analysis: Codable, Hashable {
     var text: String
     var keyPoints: [KeyPoint]
     var createdAt: String
+    var author: CoachAuthor?
+
+    var writtenBy: CoachAuthor { author ?? .claude }
 }
 
 struct Checkin: Codable, Hashable {

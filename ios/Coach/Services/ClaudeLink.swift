@@ -39,6 +39,14 @@ enum ClaudeLink {
     }
 
     static let editProgram = String(localized: "Coach, j'aimerais ajuster mon programme : ")
+
+    static func deepenNote(_ note: String) -> String {
+        String(localized: "Coach, Apple Intelligence m'a écrit ce mot du jour : « \(note) ». Regarde get_readiness et ma séance du jour, dis-moi ce que tu en penses et réécris le mot du jour avec set_daily_note si besoin.")
+    }
+
+    static func planRequest(_ request: String) -> String {
+        editProgram + request
+    }
     static let progress = String(localized: "Coach, analyse mes progrès des dernières semaines (volume, VO2max, records) et dis-moi où j'en suis par rapport à mon objectif.")
     static let updateProfile = String(localized: "Coach, je voudrais mettre à jour mon profil (objectif, disponibilités, blessures) : ")
     static let dailyNote = String(localized: "Coach, fais-moi le point du jour (sommeil, VFC, séance prévue) et écris-le avec set_daily_note.")

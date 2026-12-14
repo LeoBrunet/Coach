@@ -1,6 +1,6 @@
 // Cloudflare Workers entry point: same app, data in D1 (SQLite).
 import { createApp } from "./app.js";
-import { D1Db, SCHEMA, type D1DatabaseLike } from "./db.js";
+import { D1Db, MIGRATIONS, SCHEMA, type D1DatabaseLike } from "./db.js";
 import { Store } from "./store.js";
 
 interface Env {
@@ -14,6 +14,13 @@ let schemaReady: Promise<void> | undefined;
 function ensureSchema(env: Env) {
   schemaReady ??= (async () => {
     await env.DB.batch(SCHEMA.map((statement) => env.DB.prepare(statement)));
+    for (const statement of MIGRATIONS) {
+      try {
+        await env.DB.prepare(statement).run();
+      } catch (error) {
+        if (!String(error).includes("duplicate column")) throw error;
+      }
+    }
   })().catch((error) => {
     schemaReady = undefined;
     throw error;

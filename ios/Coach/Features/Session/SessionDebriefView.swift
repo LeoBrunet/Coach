@@ -75,7 +75,7 @@ struct SessionDebriefView: View {
                 analysisSection(workout)
                 effortPicker(workout)
 
-                CoachButton(title: String(localized: "Débriefer avec le coach"), showsHint: true) {
+                CoachButton(title: model.analysis(for: workout.id)?.writtenBy == .apple ? String(localized: "Approfondir avec Claude") : String(localized: "Débriefer avec le coach"), showsHint: true) {
                     ClaudeLink.open(ClaudeLink.debrief(workoutId: workout.id, title: title))
                 }
             }
@@ -240,9 +240,17 @@ struct SessionDebriefView: View {
                         Text(point.text).font(.dsCallout)
                     }
                 }
-                Text("Rédigé par Claude · \(Fmt.time(isoString: analysis.createdAt))")
-                    .font(.dsCaption)
-                    .foregroundStyle(.dsTextSecondary)
+                AuthorLine(author: analysis.writtenBy, createdAt: analysis.createdAt)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .dsCard()
+            .studioComponent("Analyse du coach")
+        } else if model.writingAnalyses.contains(w.id) {
+            VStack(alignment: .leading, spacing: DS.Spacing.s) {
+                Label("Analyse du coach", systemImage: "sparkles")
+                    .font(.dsHeadline)
+                    .foregroundStyle(.dsAccent)
+                WritingPlaceholder(lines: 4, message: String(localized: "Apple Intelligence analyse la séance…"))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .dsCard()

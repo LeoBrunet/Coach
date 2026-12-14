@@ -59,6 +59,18 @@ export class D1Db implements Db {
   }
 }
 
+/**
+ * Columns added after the first release. SQLite has no "ADD COLUMN IF NOT EXISTS":
+ * run each one on its own and ignore "duplicate column" errors.
+ */
+export const MIGRATIONS: string[] = [
+  // Who wrote the note / analysis: "claude" (MCP) or "apple" (Apple Intelligence, on the iPhone).
+  "ALTER TABLE notes ADD COLUMN author TEXT NOT NULL DEFAULT 'claude'",
+  "ALTER TABLE analyses ADD COLUMN author TEXT NOT NULL DEFAULT 'claude'",
+  // "apple" when the app last changed the session (Apple Intelligence); cleared when Claude rewrites it.
+  "ALTER TABLE sessions ADD COLUMN edited_via TEXT",
+];
+
 export const SCHEMA: string[] = [
   `CREATE TABLE IF NOT EXISTS users (
     id TEXT PRIMARY KEY,

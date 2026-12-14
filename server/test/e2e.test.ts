@@ -119,6 +119,75 @@ describe("app ↔ server ↔ Claude", () => {
     expect(state.body.checkins[0].feeling).toBe(4);
   });
 
+  it("lets Apple Intelligence write in the app without replacing Claude", async () => {
+    const { appToken, connectorUrl } = (await call("/api/register", { method: "POST" })).body;
+    await call("/api/profile", { method: "PATCH", token: appToken, body: JSON.stringify({ timezone: "Europe/Paris" }) });
+    const today = isoDate(new Date(), "Europe/Paris");
+    await call("/api/sync", {
+      method: "POST",
+      token: appToken,
+      body: JSON.stringify({
+        workouts: [{ id: "W2", sport: "velo", start: new Date().toISOString(), end: new Date().toISOString(), localDate: today, durationS: 3600 }],
+      }),
+    });
+
+    // Apple Intelligence writes the note and an analysis, and can rewrite its own.
+    expect((await call(`/api/notes/${today}`, { method: "PUT", token: appToken, body: JSON.stringify({ text: "Note iPhone" }) })).status).toBe(200);
+    expect((await call(`/api/notes/${today}`, { method: "PUT", token: appToken, body: JSON.stringify({ text: "Note iPhone 2" }) })).status).toBe(200);
+    const analysis = { text: "Analyse iPhone", keyPoints: [{ kind: "good", text: "Régulier" }] };
+    expect((await call("/api/workouts/W2/analysis", { method: "PUT", token: appToken, body: JSON.stringify(analysis) })).status).toBe(200);
+    expect((await call("/api/workouts/nope/analysis", { method: "PUT", token: appToken, body: JSON.stringify(analysis) })).status).toBe(404);
+
+    // Plan edits from the app are marked.
+    const created = await call("/api/sessions", {
+      method: "POST",
+      token: appToken,
+      body: JSON.stringify({ sessions: [{ date: today, sport: "course", title: "Footing", durationMin: 40 }] }),
+    });
+    const sessionId = created.body.sessions[0].id;
+    expect(created.body.sessions[0].editedVia).toBe("apple");
+
+    let state = (await call("/api/state", { token: appToken })).body;
+    expect(state.note).toMatchObject({ text: "Note iPhone 2", author: "apple" });
+    expect(state.analyses[0]).toMatchObject({ text: "Analyse iPhone", author: "apple" });
+
+    // Claude sees the mark, rewrites the note, the analysis and the session.
+    const client = new Client({ name: "claude-test", version: "1.0.0" });
+    await client.connect(new StreamableHTTPClientTransport(new URL(connectorUrl)));
+    const plan = JSON.parse(((await client.callTool({ name: "get_plan", arguments: {} })).content as any)[0].text);
+    expect(plan[0].editedVia).toBe("apple");
+    await client.callTool({ name: "set_daily_note", arguments: { text: "Note Claude" } });
+    await client.callTool({ name: "write_workout_analysis", arguments: { workoutId: "W2", text: "Analyse Claude" } });
+    await client.callTool({
+      name: "upsert_sessions",
+      arguments: { sessions: [{ id: sessionId, date: today, sport: "course", title: "Footing Z2", durationMin: 45 }] },
+    });
+    await client.close();
+
+    // Apple Intelligence can no longer replace Claude's note or analysis.
+    expect((await call(`/api/notes/${today}`, { method: "PUT", token: appToken, body: JSON.stringify({ text: "Note iPhone 3" }) })).status).toBe(409);
+    expect((await call("/api/workouts/W2/analysis", { method: "PUT", token: appToken, body: JSON.stringify(analysis) })).status).toBe(409);
+    state = (await call("/api/state", { token: appToken })).body;
+    expect(state.note).toMatchObject({ text: "Note Claude", author: "claude" });
+    expect(state.analyses[0]).toMatchObject({ text: "Analyse Claude", author: "claude" });
+    expect(state.sessions[0].title).toBe("Footing Z2");
+    expect(state.sessions[0].editedVia).toBeUndefined();
+
+    // Undo restores an earlier version without the mark.
+    const moved = await call("/api/sessions", {
+      method: "POST", token: appToken,
+      body: JSON.stringify({ sessions: [{ id: sessionId, date: today, sport: "course", title: "Footing court", durationMin: 30 }] }),
+    });
+    expect(moved.body.sessions[0].editedVia).toBe("apple");
+    const restored = await call("/api/sessions", {
+      method: "POST", token: appToken,
+      body: JSON.stringify({ restore: true, sessions: [{ id: sessionId, date: today, sport: "course", title: "Footing Z2", durationMin: 45 }] }),
+    });
+    expect(restored.body.sessions[0].editedVia).toBeUndefined();
+
+    expect((await call(`/api/sessions/${sessionId}`, { method: "DELETE", token: appToken })).body).toEqual({ deleted: 1 });
+  });
+
   it("rejects unknown connectors", async () => {
     const res = await fetch(`${base}/mcp/not-a-token`, {
       method: "POST",

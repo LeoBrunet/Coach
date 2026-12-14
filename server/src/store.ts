@@ -12,11 +12,16 @@ export interface User {
   profile: Profile;
 }
 
+/** "claude" through MCP, "apple" when Apple Intelligence wrote it on the iPhone. */
+export type Author = "claude" | "apple";
+
 export interface Session extends SessionInput {
   id: string;
   status: "planned" | "done" | "skipped";
   workoutId: string | null;
   updatedAt: string;
+  /** "apple" when the last change came from Apple Intelligence in the app. */
+  editedVia?: "apple";
 }
 
 export interface Workout extends WorkoutUpload {
@@ -28,6 +33,7 @@ export interface Analysis {
   text: string;
   keyPoints: { kind: "good" | "warning" | "next"; text: string }[];
   createdAt: string;
+  author: Author;
 }
 
 export interface Checkin {
@@ -184,17 +190,18 @@ export class Store {
 
   // MARK: Plan
 
-  async upsertSessions(userId: string, sessions: SessionInput[]): Promise<Session[]> {
+  /** `editedVia: "apple"` marks changes made in the app; Claude's writes clear the mark. */
+  async upsertSessions(userId: string, sessions: SessionInput[], editedVia: "apple" | null = null): Promise<Session[]> {
     const sql = `
-      INSERT INTO sessions (id, user_id, date, json, updated_at) VALUES (?, ?, ?, ?, ?)
-      ON CONFLICT(id) DO UPDATE SET date = excluded.date, json = excluded.json, updated_at = excluded.updated_at
+      INSERT INTO sessions (id, user_id, date, json, updated_at, edited_via) VALUES (?, ?, ?, ?, ?, ?)
+      ON CONFLICT(id) DO UPDATE SET date = excluded.date, json = excluded.json, updated_at = excluded.updated_at, edited_via = excluded.edited_via
       WHERE sessions.user_id = excluded.user_id`;
     const ids: string[] = [];
     const statements: Statement[] = sessions.map((s) => {
       const id = s.id ?? crypto.randomUUID();
       const { id: _ignored, ...body } = s;
       ids.push(id);
-      return { sql, params: [id, userId, s.date, JSON.stringify(body), now()] };
+      return { sql, params: [id, userId, s.date, JSON.stringify(body), now(), editedVia] };
     });
     await this.db.batch(statements);
     await this.linkWorkoutsToSessions(userId);
@@ -209,7 +216,11 @@ export class Store {
   }
 
   private rowToSession(r: Row): Session {
-    return { ...json<SessionInput>(r.json, {} as SessionInput), id: r.id, date: r.date, status: r.status, workoutId: r.workout_id, updatedAt: r.updated_at };
+    return {
+      ...json<SessionInput>(r.json, {} as SessionInput),
+      id: r.id, date: r.date, status: r.status, workoutId: r.workout_id, updatedAt: r.updated_at,
+      ...(r.edited_via === "apple" ? { editedVia: "apple" as const } : {}),
+    };
   }
 
   async session(userId: string, id: string) {
@@ -242,30 +253,41 @@ export class Store {
 
   // MARK: Coach writings
 
-  async setNote(userId: string, date: string, text: string) {
-    await this.db.run(
-      "INSERT INTO notes (user_id, date, text, created_at) VALUES (?, ?, ?, ?) ON CONFLICT(user_id, date) DO UPDATE SET text = excluded.text, created_at = excluded.created_at",
-      userId, date, text, now()
+  /**
+   * Claude always writes. Apple Intelligence never replaces what Claude wrote:
+   * returns false when the existing note is Claude's.
+   */
+  async setNote(userId: string, date: string, text: string, author: Author = "claude") {
+    const result = await this.db.run(
+      `INSERT INTO notes (user_id, date, text, created_at, author) VALUES (?, ?, ?, ?, ?)
+       ON CONFLICT(user_id, date) DO UPDATE SET text = excluded.text, created_at = excluded.created_at, author = excluded.author
+       WHERE excluded.author = 'claude' OR notes.author <> 'claude'`,
+      userId, date, text, now(), author
     );
+    return result.changes > 0;
   }
 
   async note(userId: string, date: string) {
     const r = await this.db.get<Row>("SELECT * FROM notes WHERE user_id = ? AND date = ?", userId, date);
-    return r ? { date: r.date as string, text: r.text as string, createdAt: r.created_at as string } : null;
+    return r ? { date: r.date as string, text: r.text as string, createdAt: r.created_at as string, author: (r.author ?? "claude") as Author } : null;
   }
 
-  async setAnalysis(userId: string, workoutId: string, text: string, keyPoints: Analysis["keyPoints"]) {
-    await this.db.run(
-      "INSERT INTO analyses (user_id, workout_id, text, key_points_json, created_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(user_id, workout_id) DO UPDATE SET text = excluded.text, key_points_json = excluded.key_points_json, created_at = excluded.created_at",
-      userId, workoutId, text, JSON.stringify(keyPoints), now()
+  /** Same rule as `setNote`: false when Apple Intelligence would replace Claude's analysis. */
+  async setAnalysis(userId: string, workoutId: string, text: string, keyPoints: Analysis["keyPoints"], author: Author = "claude") {
+    const result = await this.db.run(
+      `INSERT INTO analyses (user_id, workout_id, text, key_points_json, created_at, author) VALUES (?, ?, ?, ?, ?, ?)
+       ON CONFLICT(user_id, workout_id) DO UPDATE SET text = excluded.text, key_points_json = excluded.key_points_json, created_at = excluded.created_at, author = excluded.author
+       WHERE excluded.author = 'claude' OR analyses.author <> 'claude'`,
+      userId, workoutId, text, JSON.stringify(keyPoints), now(), author
     );
+    return result.changes > 0;
   }
 
   async analyses(userId: string, workoutIds?: string[]): Promise<Analysis[]> {
     const rows = await this.db.all<Row>("SELECT * FROM analyses WHERE user_id = ?", userId);
     return rows
       .filter((r) => !workoutIds || workoutIds.includes(r.workout_id))
-      .map((r) => ({ workoutId: r.workout_id, text: r.text, keyPoints: json(r.key_points_json, []), createdAt: r.created_at }));
+      .map((r) => ({ workoutId: r.workout_id, text: r.text, keyPoints: json(r.key_points_json, []), createdAt: r.created_at, author: (r.author ?? "claude") as Author }));
   }
 
   // MARK: Check-ins
