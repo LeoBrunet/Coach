@@ -641,6 +641,26 @@
         }
       }
     },
+    "Autre": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other"
+          }
+        }
+      }
+    },
+    "Aviron": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rowing"
+          }
+        }
+      }
+    },
     "Base": {
       "localizations": {
         "en": {
@@ -1281,6 +1301,16 @@
         }
       }
     },
+    "Elliptique": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elliptical"
+          }
+        }
+      }
+    },
     "En attente de la première connexion de Claude…": {
       "localizations": {
         "en": {
@@ -1377,6 +1407,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Server error (%lld): %@"
+          }
+        }
+      }
+    },
+    "Escalade": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Climbing"
           }
         }
       }
@@ -1697,6 +1737,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Free"
+          }
+        }
+      }
+    },
+    "Marche": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Walking"
           }
         }
       }
@@ -2161,6 +2211,16 @@
         }
       }
     },
+    "Randonnée": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiking"
+          }
+        }
+      }
+    },
     "Records": {
       "localizations": {
         "en": {
@@ -2457,6 +2517,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Threshold"
+          }
+        }
+      }
+    },
+    "Ski alpin": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skiing"
+          }
+        }
+      }
+    },
+    "Ski de fond": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cross-country skiing"
           }
         }
       }
@@ -2977,6 +3057,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bike"
+          }
+        }
+      }
+    },
+    "Yoga": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yoga"
           }
         }
       }

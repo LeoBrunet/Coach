@@ -3,9 +3,16 @@ import SwiftUI
 // Mirrors server/src/schemas.ts — keep both in sync.
 
 enum Sport: String, Codable, CaseIterable, Identifiable, Hashable {
-    case course, velo, natation, muscu, repos
+    case course, velo, natation, muscu
+    case skifond, aviron, ski, rando, marche, yoga, elliptique, escalade, autre
+    case repos
 
     var id: String { rawValue }
+
+    /// A sport this app version doesn't know yet (added later on the server) shows as "Autre" instead of failing.
+    init(from decoder: Decoder) throws {
+        self = Sport(rawValue: try decoder.singleValueContainer().decode(String.self)) ?? .autre
+    }
 
     var label: String {
         switch self {
@@ -13,6 +20,15 @@ enum Sport: String, Codable, CaseIterable, Identifiable, Hashable {
         case .velo: String(localized: "Vélo")
         case .natation: String(localized: "Natation")
         case .muscu: String(localized: "Renfo")
+        case .skifond: String(localized: "Ski de fond")
+        case .aviron: String(localized: "Aviron")
+        case .ski: String(localized: "Ski alpin")
+        case .rando: String(localized: "Randonnée")
+        case .marche: String(localized: "Marche")
+        case .yoga: String(localized: "Yoga")
+        case .elliptique: String(localized: "Elliptique")
+        case .escalade: String(localized: "Escalade")
+        case .autre: String(localized: "Autre")
         case .repos: String(localized: "Repos")
         }
     }
@@ -23,6 +39,15 @@ enum Sport: String, Codable, CaseIterable, Identifiable, Hashable {
         case .velo: "figure.outdoor.cycle"
         case .natation: "figure.pool.swim"
         case .muscu: "figure.strengthtraining.traditional"
+        case .skifond: "figure.skiing.crosscountry"
+        case .aviron: "figure.rower"
+        case .ski: "figure.skiing.downhill"
+        case .rando: "figure.hiking"
+        case .marche: "figure.walk"
+        case .yoga: "figure.yoga"
+        case .elliptique: "figure.elliptical"
+        case .escalade: "figure.climbing"
+        case .autre: "figure.mixed.cardio"
         case .repos: "bed.double.fill"
         }
     }
@@ -33,12 +58,24 @@ enum Sport: String, Codable, CaseIterable, Identifiable, Hashable {
         case .velo: Color(red: 0.16, green: 0.52, blue: 1.0)
         case .natation: Color(red: 0.0, green: 0.72, blue: 0.80)
         case .muscu: Color(red: 0.55, green: 0.36, blue: 0.96)
+        case .skifond: Color(red: 0.38, green: 0.45, blue: 0.98)
+        case .aviron: Color(red: 0.10, green: 0.40, blue: 0.62)
+        case .ski: Color(red: 0.35, green: 0.75, blue: 0.98)
+        case .rando: Color(red: 0.24, green: 0.62, blue: 0.30)
+        case .marche: Color(red: 0.52, green: 0.74, blue: 0.20)
+        case .yoga: Color(red: 0.92, green: 0.36, blue: 0.62)
+        case .elliptique: Color(red: 0.96, green: 0.62, blue: 0.10)
+        case .escalade: Color(red: 0.66, green: 0.44, blue: 0.24)
+        case .autre: Color(red: 0.36, green: 0.56, blue: 0.60)
         case .repos: Color(red: 0.55, green: 0.60, blue: 0.66)
         }
     }
 
     /// Sports where distance makes sense.
-    var hasDistance: Bool { self == .course || self == .velo || self == .natation }
+    var hasDistance: Bool { [.course, .velo, .natation, .rando, .marche].contains(self) }
+
+    /// Sports measured by pace, speed and heart-rate zones (strength, yoga, climbing… are not).
+    var isEndurance: Bool { ![.muscu, .yoga, .escalade, .repos].contains(self) }
 }
 
 struct Target: Codable, Hashable {

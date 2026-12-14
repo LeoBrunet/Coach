@@ -90,10 +90,15 @@ describe("app ↔ server ↔ Claude", () => {
               { name: "Retour au calme", kind: "cooldown", zone: 1, durationMin: 10 },
             ],
           },
+          {
+            date: "2099-01-02", sport: "skifond", title: "SkiErg 5 × 4 min", durationMin: 40,
+            steps: [{ name: "5 × 4 min", kind: "work", zone: 4, durationMin: 4, repeat: 5, recovery: { durationMin: 2, zone: 1 } }],
+          },
         ],
       },
     });
     expect(upsert.isError).toBeFalsy();
+    expect((upsert.content as { text: string }[])[0].text).toContain('"sport": "skifond"');
 
     await client.callTool({ name: "set_daily_note", arguments: { text: "Belle nuit, on garde le fractionné." } });
     await client.callTool({

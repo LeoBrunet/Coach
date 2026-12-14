@@ -3,7 +3,13 @@ import * as z from "zod";
 // Shared data model between the iOS app (API) and Claude (MCP tools).
 // Keep in sync with ios/Coach/Models/Models.swift.
 
-export const Sport = z.enum(["course", "velo", "natation", "muscu", "repos"]);
+export const Sport = z
+  .enum(["course", "velo", "natation", "muscu", "skifond", "aviron", "ski", "rando", "marche", "yoga", "elliptique", "escalade", "autre", "repos"])
+  .describe(
+    "course (running), velo (cycling), natation (swimming), muscu (strength, HIIT), skifond (cross-country skiing, SkiErg), " +
+      "aviron (rowing, rowing machine), ski (downhill skiing, snowboard), rando (hiking), marche (walking), yoga (yoga, pilates, mobility), " +
+      "elliptique (elliptical), escalade (climbing), autre (anything else: name it in the title), repos (rest day)",
+  );
 export type Sport = z.infer<typeof Sport>;
 
 export const Zone = z.number().int().min(1).max(5);

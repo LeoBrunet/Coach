@@ -61,6 +61,15 @@ enum WatchScheduler {
         case .velo: (.cycling, .outdoor)
         case .natation: (.swimming, .indoor)
         case .muscu: (.traditionalStrengthTraining, .indoor)
+        case .skifond: (.crossCountrySkiing, .outdoor)
+        case .aviron: (.rowing, .indoor)
+        case .ski: (.downhillSkiing, .outdoor)
+        case .rando: (.hiking, .outdoor)
+        case .marche: (.walking, .outdoor)
+        case .yoga: (.yoga, .indoor)
+        case .elliptique: (.elliptical, .indoor)
+        case .escalade: (.climbing, .indoor)
+        case .autre: (.mixedCardio, .indoor)
         case .repos: (.other, .unknown)
         }
         guard session.sport != .repos, CustomWorkout.supportsActivity(activity) else {

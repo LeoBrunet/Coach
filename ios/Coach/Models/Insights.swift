@@ -60,14 +60,22 @@ enum Insights {
         var id: String { "\(weekStart.timeIntervalSince1970)-\(sport.rawValue)" }
     }
 
-    static let trainingSports: [Sport] = [.course, .velo, .natation, .muscu]
+    static let trainingSports: [Sport] = Sport.allCases.filter { $0 != .repos }
+    /// Always shown in the volume chart; other sports only when there's a workout of them.
+    static let mainSports: [Sport] = [.course, .velo, .natation, .muscu]
+
+    /// Main sports plus any other sport present in these workouts, in a stable order.
+    static func shownSports(_ workouts: [WorkoutSummary]) -> [Sport] {
+        let present = Set(workouts.map(\.sport))
+        return trainingSports.filter { mainSports.contains($0) || present.contains($0) }
+    }
 
     static func weeklyVolumes(_ workouts: [WorkoutSummary], weeks: Int) -> [WeekVolume] {
         let thisWeek = Day.weekStart(Date())
         return (0..<weeks).reversed().flatMap { offset -> [WeekVolume] in
             let start = Day.add(-7 * offset, to: thisWeek)
             let end = Day.add(7, to: start)
-            return trainingSports.map { sport in
+            return shownSports(workouts.filter { $0.start >= Day.add(-7 * (weeks - 1), to: thisWeek) }).map { sport in
                 let hours = workouts.filter { $0.sport == sport && $0.start >= start && $0.start < end }.reduce(0) { $0 + $1.durationS } / 3600
                 return WeekVolume(weekStart: start, sport: sport, hours: (hours * 10).rounded() / 10)
             }

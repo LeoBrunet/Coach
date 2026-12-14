@@ -55,10 +55,10 @@ enum OnDeviceCoach {
 
     static func instructions(_ task: String) -> String {
         """
-        You are the athlete's personal multisport coach (running, cycling, swimming, strength), writing inside their training app. \
+        You are the athlete's personal multisport coach, writing inside their training app. \
         Direct and warm, no fluff. \(languageRule) Only use the numbers you are given; never invent data. \
-        Talk about each session in terms of its sport: pace, speed and heart-rate zones only for running, cycling and swimming; \
-        a strength session is exercises and sets, so talk about effort, volume and form, never pace or zones.
+        Talk about each session in terms of its sport: pace and speed only for running, cycling and swimming, heart-rate zones only for endurance sports; \
+        strength, yoga or climbing is exercises and sets, so talk about effort, volume and form, never pace or zones.
         \(task)
         """
     }
@@ -161,7 +161,7 @@ extension OnDeviceCoach {
     static func describe(_ session: Session) -> String {
         var parts = ["\(session.sport.label) · \(session.title) · \(session.durationMin) min"]
         let steps = session.steps ?? []
-        if session.sport == .muscu {
+        if !session.sport.isEndurance {
             // Sets and exercises: zones and paces mean nothing here and get misread as a run.
             let exercises = steps.filter { $0.kind != "warmup" && $0.kind != "cooldown" }.map { step in
                 var text = step.name

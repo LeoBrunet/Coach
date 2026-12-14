@@ -91,7 +91,7 @@ struct ProgressScreen: View {
     private var volumeSection: some View {
         let volumes = Insights.weeklyVolumes(model.workouts, weeks: weeks)
         let average = Insights.averageWeeklyHours(volumes)
-        let sports = Insights.trainingSports
+        let sports = Insights.trainingSports.filter { sport in volumes.contains { $0.sport == sport } }
         return VStack(alignment: .leading, spacing: DS.Spacing.s) {
             SectionHeader(title: String(localized: "Volume d'entraînement"), action: String(localized: "\(Fmt.duration(minutes: Int(average * 60))) / sem."))
             Chart(volumes) { item in

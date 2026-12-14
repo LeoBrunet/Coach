@@ -49,13 +49,22 @@ final class HealthService {
         case .cycling: .velo
         case .swimming: .natation
         case .traditionalStrengthTraining, .functionalStrengthTraining, .coreTraining, .highIntensityIntervalTraining: .muscu
+        case .crossCountrySkiing: .skifond
+        case .rowing: .aviron
+        case .downhillSkiing, .snowboarding: .ski
+        case .hiking: .rando
+        case .walking: .marche
+        case .yoga, .pilates, .flexibility, .mindAndBody: .yoga
+        case .elliptical: .elliptique
+        case .climbing: .escalade
+        case .mixedCardio, .crossTraining, .stairClimbing, .stepTraining, .jumpRope, .paddleSports, .skatingSports: .autre
         default: nil
         }
     }
 
     private func distanceType(for sport: Sport) -> HKQuantityType? {
         switch sport {
-        case .course: runDistance
+        case .course, .rando, .marche: runDistance
         case .velo: bikeDistance
         case .natation: swimDistance
         default: nil
