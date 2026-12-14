@@ -1,4 +1,5 @@
 import SwiftUI
+import HealthKit
 import os
 
 let log = Logger(subsystem: "com.leobrunet.coach", category: "app")
@@ -110,11 +111,16 @@ final class AppModel {
             try await ensureRegistered()
             state = try await api.state()
             if healthAsked, HealthService.isAvailable {
-                async let workouts = health.workouts(since: Day.add(-180, to: Date()), maxHr: maxHr)
-                async let metrics = health.dailyMetrics(days: 60)
-                (self.workouts, self.metrics) = try await (workouts, metrics)
-                try await api.sync(workouts: self.workouts, metrics: self.metrics)
-                lastSync = Date()
+                do {
+                    async let workouts = health.workouts(since: Day.add(-180, to: Date()), maxHr: maxHr)
+                    async let metrics = health.dailyMetrics(days: 60)
+                    (self.workouts, self.metrics) = try await (workouts, metrics)
+                    try await api.sync(workouts: self.workouts, metrics: self.metrics)
+                    lastSync = Date()
+                } catch let error as HKError where error.code == .errorDatabaseInaccessible {
+                    // Health is locked while the iPhone is: not an error, the next refresh (on unlock) syncs.
+                    log.notice("refresh: Health locked, sync skipped")
+                }
             }
             state = try await api.state()
             log.notice("refresh: sessions=\(self.state?.sessions.count ?? -1) analyses=\(self.state?.analyses.count ?? -1)")

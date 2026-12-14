@@ -57,7 +57,8 @@ enum OnDeviceCoach {
         """
         You are the athlete's personal multisport coach (running, cycling, swimming, strength), writing inside their training app. \
         Direct and warm, no fluff. \(languageRule) Only use the numbers you are given; never invent data. \
-        Paces are written like 4:05 /km.
+        Talk about each session in terms of its sport: pace, speed and heart-rate zones only for running, cycling and swimming; \
+        a strength session is exercises and sets, so talk about effort, volume and form, never pace or zones.
         \(task)
         """
     }
@@ -68,6 +69,7 @@ enum OnDeviceCoach {
         if #available(iOS 26, *) {
             let session = LanguageModelSession(instructions: instructions(
                 "Write the morning note: your verdict on today's form with the key numbers, then how to approach today's session (or rest). " +
+                "If today's session is marked already done, say a word about it being done instead of how to approach it. " +
                 "Never tell the athlete to skip a planned session: when form is low, back the lighter version if one is suggested, otherwise advise easing off."
             ))
             return try await session.respond(to: facts, generating: NoteDraft.self, options: GenerationOptions(temperature: 0.5)).content.text
@@ -81,7 +83,7 @@ enum OnDeviceCoach {
         if #available(iOS 26, *) {
             let session = LanguageModelSession(instructions: instructions(
                 "Analyse the workout the athlete just did, compared with what was planned when there was a plan. " +
-                "Comment on what the numbers show (pace, heart rate, time in zones); don't remark on data that isn't given. " +
+                "Comment on what the numbers show; don't remark on data that isn't given. " +
                 "Without a \"Planned\" line there was no plan: never compare with a target."
             ))
             let draft = try await session.respond(to: facts, generating: AnalysisDraft.self, options: GenerationOptions(temperature: 0.4)).content
@@ -155,13 +157,28 @@ extension OnDeviceCoach {
     }
 
     /// "Running · Fractionné 6 × 800 m · 55 min · 6 × 800 m (4:05 /km · Z4 · récup 2 min)"
+    /// "Strength · Push léger · 30 min · exercises: Pompes 2 sets, Gainage 3 × 30 s (Charge légère)"
     static func describe(_ session: Session) -> String {
         var parts = ["\(session.sport.label) · \(session.title) · \(session.durationMin) min"]
-        let main = (session.steps ?? []).filter { ($0.kind ?? "work") == "work" || $0.repeatCount > 1 }
-        if !main.isEmpty {
-            parts.append(main.map { "\(StepText.amount($0, sport: session.sport)) (\(StepText.detail($0, sport: session.sport)))" }.joined(separator: ", "))
+        let steps = session.steps ?? []
+        if session.sport == .muscu {
+            // Sets and exercises: zones and paces mean nothing here and get misread as a run.
+            let exercises = steps.filter { $0.kind != "warmup" && $0.kind != "cooldown" }.map { step in
+                var text = step.name
+                let one = step.distanceM.map { "\(Int($0)) m" } ?? step.seconds.map { Fmt.duration(seconds: $0) }
+                if let one { text += step.repeatCount > 1 ? " \(step.repeatCount) × \(one)" : " \(one)" }
+                else if step.repeatCount > 1 { text += " \(step.repeatCount) sets" }
+                if let detail = step.detail, !detail.isEmpty { text += " (\(detail))" }
+                return text
+            }
+            if !exercises.isEmpty { parts.append("exercises: " + exercises.joined(separator: ", ")) }
+        } else {
+            let main = steps.filter { ($0.kind ?? "work") == "work" || $0.repeatCount > 1 }
+            if !main.isEmpty {
+                parts.append(main.map { "\(StepText.amount($0, sport: session.sport)) (\(StepText.detail($0, sport: session.sport)))" }.joined(separator: ", "))
+            }
         }
-        if session.isDone { parts.append("[done]") }
+        if session.isDone { parts.append("already done") }
         return parts.joined(separator: " · ")
     }
 
@@ -193,11 +210,11 @@ extension OnDeviceCoach {
             }
             if !used.isEmpty { lines.append("Time in heart-rate zones: " + used.joined(separator: ", ")) }
         }
-        if let laps = w.details.laps, laps.count > 1 {
+        if w.sport == .course, let laps = w.details.laps, laps.count > 1 {
             let shown = laps.prefix(16).map { lap in
-                lap.paceSecPerKm.map { "\(Fmt.pace($0))" } ?? Fmt.clock(lap.durationS)
+                lap.paceSecPerKm.map { "\(Fmt.pace($0)) /km" } ?? Fmt.clock(lap.durationS)
             }
-            lines.append("Laps (pace /km or time): " + shown.joined(separator: ", "))
+            lines.append("Laps: " + shown.joined(separator: ", "))
         }
         if let rpe { lines.append("Perceived effort: \(rpe)/10") }
         if let planned { lines.append("Planned: " + describe(planned)) }
